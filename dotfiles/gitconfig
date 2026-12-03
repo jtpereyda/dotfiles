@@ -1,6 +1,6 @@
 [user]
-	email = joshua.t.pereyda@gmail.com
-	name = Joshua Pereyda
+    email = jtpereyda@users.noreply.github.com
+    name = Joshua Pereyda
 [push]
     default = simple
 [alias]
@@ -20,7 +20,24 @@
     lg1-specific = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)'
     lg2-specific = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset)%C(bold yellow)%d%C(reset)%n''          %C(white)%s%C(reset) %C(dim white)- %an%C(reset)'
     lg3-specific = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset) %C(bold cyan)(committed: %cD)%C(reset) %C(bold yellow)%d%C(reset)%n''          %C(white)%s%C(reset)%n''          %C(dim white)- %an <%ae> %C(reset) %C(dim white)(committer: %cn <%ce>)%C(reset)'
-	delete-squashed = "!f() { local targetBranch=${1:-master} && git checkout -q $targetBranch && git branch --merged | grep -v \"\\*\" | xargs -n 1 git branch -d && git for-each-ref refs/heads/ \"--format=%(refname:short)\" | while read branch; do mergeBase=$(git merge-base $targetBranch $branch) && [[ $(git cherry $targetBranch $(git commit-tree $(git rev-parse $branch^{tree}) -p $mergeBase -m _)) == \"-\"* ]] && git branch -D $branch; done; }; f"
+    delete-squashed = "!cleanup() { \
+        target=${1:-master}; \
+        git switch -q --no-guess -- \"$target\" || return 1; \
+        target_ref=$(git symbolic-ref HEAD) || return 1; \
+        git for-each-ref --format='%(refname)' refs/heads/ | while IFS= read -r ref; do \
+            if [ \"$ref\" = \"$target_ref\" ]; then continue; fi; \
+            branch=${ref#refs/heads/}; \
+            if git merge-base --is-ancestor \"$ref\" \"$target_ref\"; then \
+                git branch -d -- \"$branch\" || return 1; \
+                continue; \
+            fi; \
+            base=$(git merge-base \"$target_ref\" \"$ref\") || continue; \
+            tree=$(git rev-parse \"$ref^{tree}\") || return 1; \
+            squash=$(git commit-tree \"$tree\" -p \"$base\" -m _) || return 1; \
+            matches=$(git cherry \"$target_ref\" \"$squash\") || return 1; \
+            case \"$matches\" in '- '*) git branch -D -- \"$branch\" || return 1 ;; esac; \
+        done; \
+    }; cleanup"
 
 [color]
     diff = auto
@@ -31,41 +48,15 @@
     pager = true
 
 [diff]
-    # tool = kdiff3
-    # external = difft --context 3
-    tool = difftastic
+    tool = kdiff3
 	algorithm = histogram
 [merge]
     tool = kdiff3
     conflictStyle = diff3
 [core]
-	excludesfile = /Users/joshuapereyda/.gitignore
+    excludesfile = ~/.gitignore
     editor = vim
 [pull]
 	rebase = true
-[filter "lfs"]
-	clean = git-lfs clean -- %f
-	smudge = git-lfs smudge -- %f
-	process = git-lfs filter-process
-	required = true
-[difftool "sourcetree"]
-	cmd = opendiff \"$LOCAL\" \"$REMOTE\"
-	path = 
-[mergetool "sourcetree"]
-	cmd = /Applications/Sourcetree.app/Contents/Resources/opendiff-w.sh \"$LOCAL\" \"$REMOTE\" -ancestor \"$BASE\" -merge \"$MERGED\"
-	trustExitCode = true
-[commit]
-	template = /Users/joshuapereyda/.stCommitMsg
-[pager]
-    #show = diff-so-fancy | less -FRX
-    #diff = diff-so-fancy | less -FRX
-    #diff = less -FRX
-[interactive]
-    diffFilter = diff-so-fancy --patch
-[difftool "difftastic"]
-    cmd = difft "$LOCAL" "$REMOTE"
-[alias]
-    dd = "!GIT_EXTERNAL_DIFF=difft git diff"
-[alias]
-    dd = "!GIT_EXTERNAL_DIFF=difft git diff"
-    df = "!git diff --color | diff-so-fancy | less -FRX"
+[include]
+    path = ~/.gitconfig.local
