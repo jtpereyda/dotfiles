@@ -28,7 +28,7 @@
             if [ \"$ref\" = \"$target_ref\" ]; then continue; fi; \
             branch=${ref#refs/heads/}; \
             if git merge-base --is-ancestor \"$ref\" \"$target_ref\"; then \
-                git branch -d -- \"$branch\" || return 1; \
+                git branch -D -- \"$branch\" || return 1; \
                 continue; \
             fi; \
             base=$(git merge-base \"$target_ref\" \"$ref\") || continue; \
