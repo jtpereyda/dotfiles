@@ -1,3 +1,8 @@
+### Added by Codeium. These lines cannot be automatically removed if modified
+if command -v termium > /dev/null 2>&1; then
+  eval "$(termium shell-hook show pre)"
+fi
+### End of Codeium integration
 if [ -n "$SSH_CLIENT" ] || [ -n "$SSH_TTY" ]; then
   SESSION_TYPE=remote/ssh
 # many other tests omitted
@@ -8,3 +13,12 @@ else
 fi
 
 if [ -f ~/.bashrc ]; then . ~/.bashrc; fi
+
+### Added by Codeium. These lines cannot be automatically removed if modified
+if command -v termium > /dev/null 2>&1; then
+  eval "$(termium shell-hook show post)"
+fi
+### End of Codeium integration
+if [ -r "$HOME/.svix/bin/env" ]; then
+    . "$HOME/.svix/bin/env"
+fi

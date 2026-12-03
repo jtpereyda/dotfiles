@@ -14,13 +14,12 @@
 
 " From https://github.com/vim/vim/issues/3608
 " This is only necessary if you use "set termguicolors".
-let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
-let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+"let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+"let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
 
 " fixes glitch? in colors when using vim with tmux
-set background=dark
-set t_Co=256
-set termguicolors
+"set t_Co=256
+"set termguicolors
 
 syntax on             " syntax highlighting
 set number            " line numbers
@@ -50,8 +49,9 @@ set mouse=a           " Enable mousewheel scroll and click navigation
 " This line sets cindent for C or C++ file types, including *.h files
 autocmd FileType c,cpp set cindent
 
-" markdown format association.
+" file format associations
 autocmd BufNewFile,BufReadPost *.md set filetype=markdown
+autocmd BufRead,BufNewFile *.strace set filetype=strace
 
 " Jump to the last position when opening a file a second time
 if has("autocmd")
@@ -86,6 +86,7 @@ filetype plugin on
 " https://github.com/altercation/vim-colors-solarized.git
 " colorscheme solarized8_high
 " colorscheme molokai
+colorscheme desert
 
 " Custom Markdown editing commands
 " I've stopped using headings since I use #, ##, etc. for headings
@@ -114,10 +115,10 @@ set statusline+=%#warningmsg#
 set statusline+=%{SyntasticStatuslineFlag()}
 set statusline+=%*
 
-let g:syntastic_always_populate_loc_list = 1
-let g:syntastic_auto_loc_list = 1
-let g:syntastic_check_on_open = 1
-let g:syntastic_check_on_wq = 0
+" let g:syntastic_always_populate_loc_list = 1
+" let g:syntastic_auto_loc_list = 1
+" let g:syntastic_check_on_open = 1
+" let g:syntastic_check_on_wq = 0
 
 " Folding
 set nofoldenable    " folds open by default
@@ -132,4 +133,5 @@ function! SourceIfExists(file)
   endif
 endfunction
 
+set number
 call SourceIfExists("~/.vimrc_local")
