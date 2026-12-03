@@ -8,10 +8,36 @@
     lg1 = !"git lg1-specific --all"
     lg2 = !"git lg2-specific --all"
     lg3 = !"git lg3-specific --all"
+    dif = diff
+    co = checkout
+    a = add -p
+    ad = add
+    c = commit
+    d = diff
+    s = status
+    psh = push
 
     lg1-specific = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(bold yellow)%d%C(reset)'
     lg2-specific = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset)%C(bold yellow)%d%C(reset)%n''          %C(white)%s%C(reset) %C(dim white)- %an%C(reset)'
     lg3-specific = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset) %C(bold cyan)(committed: %cD)%C(reset) %C(bold yellow)%d%C(reset)%n''          %C(white)%s%C(reset)%n''          %C(dim white)- %an <%ae> %C(reset) %C(dim white)(committer: %cn <%ce>)%C(reset)'
+    delete-squashed = "!cleanup() { \
+        target=${1:-master}; \
+        git switch -q --no-guess -- \"$target\" || return 1; \
+        target_ref=$(git symbolic-ref HEAD) || return 1; \
+        git for-each-ref --format='%(refname)' refs/heads/ | while IFS= read -r ref; do \
+            if [ \"$ref\" = \"$target_ref\" ]; then continue; fi; \
+            branch=${ref#refs/heads/}; \
+            if git merge-base --is-ancestor \"$ref\" \"$target_ref\"; then \
+                git branch -D -- \"$branch\" || return 1; \
+                continue; \
+            fi; \
+            base=$(git merge-base \"$target_ref\" \"$ref\") || continue; \
+            tree=$(git rev-parse \"$ref^{tree}\") || return 1; \
+            squash=$(git commit-tree \"$tree\" -p \"$base\" -m _) || return 1; \
+            matches=$(git cherry \"$target_ref\" \"$squash\") || return 1; \
+            case \"$matches\" in '- '*) git branch -D -- \"$branch\" || return 1 ;; esac; \
+        done; \
+    }; cleanup"
 
 [color]
     diff = auto
@@ -26,8 +52,11 @@
 	algorithm = histogram
 [merge]
     tool = kdiff3
+    conflictStyle = diff3
 [core]
     excludesfile = ~/.gitignore
     editor = vim
 [pull]
 	rebase = true
+[include]
+    path = ~/.gitconfig.local
