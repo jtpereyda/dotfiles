@@ -5,6 +5,8 @@ description: >-
   Two modes: Auto-merge (self-approving), Review-first (human approval).
 ---
 
+Single-agent workflow (this agent implements, tests the preview, and merges). The developer-agent counterpart is `dev-process-developer`; the two skills are maintained in tandem.
+
 Summary: Pull request, Vercel preview acceptance testing, screenshots, and green CI/Codex review, optional human approval, merge, post-merge acceptance tests withs creenshots.
 
 # Dev process
